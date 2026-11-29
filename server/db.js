@@ -901,7 +901,7 @@ export async function getOrders() {
       : [];
 
     const totalAmount = Number(order.total_amount || calcTotalSale || 25000);
-    const totalCost = Number(order.total_cost || calcTotalCost || Math.round(totalAmount * 0.7));
+    const totalCost = Number(order.total_cost ?? (calcTotalCost || Math.round(totalAmount * 0.7)));
     const grossProfit = Number(order.gross_profit !== undefined ? order.gross_profit : (totalAmount - totalCost));
     const gatewayFee = Number(order.gateway_fee !== undefined ? order.gateway_fee : 0); // Payment gateway belum dipakai
     const additionalFee = Number(order.additional_fee || 0);
@@ -1019,7 +1019,7 @@ export async function saveOrder(orderData, options = {}) {
   }) : [];
 
   const totalAmount = Number(orderData.total_amount || calculatedTotalSale || 25000);
-  const totalCost = Number(calculatedTotalCost || Math.round(totalAmount * 0.7));
+  const totalCost = Number(calculatedTotalCost ?? Math.round(totalAmount * 0.7));
   const grossProfit = totalAmount - totalCost;
   const gatewayFee = 0; // Payment gateway belum dipakai
   const additionalFee = 0;
@@ -1150,11 +1150,10 @@ export async function getDashboardKPIs() {
   const failedSellers = store.sellers.filter(s => s.last_status === 'error').length;
 
   const totalOrders = store.orders.length;
-  const totalRevenue = store.orders
-    .filter(o => o.payment_status === 'paid' || o.order_status === 'delivered')
-    .reduce((sum, o) => sum + Number(o.total_amount || 0), 0);
-
-  const estimatedProfit = Math.round(totalRevenue * 0.28);
+  const paidOrders = store.orders.filter(o => o.payment_status === 'paid' || o.order_status === 'delivered');
+  const totalRevenue = paidOrders.reduce((sum, o) => sum + Number(o.total_amount || 0), 0);
+  const realProfit = paidOrders.reduce((sum, o) => sum + Number(o.net_profit ?? ((o.total_amount || 0) - (o.total_cost ?? 0) - (o.gateway_fee || 0) - (o.additional_fee || 0))), 0);
+  const profitMargin = totalRevenue > 0 ? Math.round((realProfit / totalRevenue) * 100) : 0;
 
   const recentLogs = store.api_logs.slice(0, 5);
 
@@ -1168,7 +1167,8 @@ export async function getDashboardKPIs() {
     failed_sellers: failedSellers,
     total_orders: totalOrders,
     total_revenue: totalRevenue,
-    estimated_profit: estimatedProfit,
+    real_profit: realProfit,
+    profit_margin: profitMargin,
     recent_sync_activity: recentLogs,
     is_using_fallback: isUsingFallback
   };

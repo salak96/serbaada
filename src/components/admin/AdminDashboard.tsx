@@ -431,7 +431,8 @@ interface DashboardKPIs {
   failed_sellers: number;
   total_orders: number;
   total_revenue: number;
-  estimated_profit: number;
+  real_profit: number;
+  profit_margin: number;
   recent_sync_activity: ApiLogItem[];
   is_using_fallback?: boolean;
 }
@@ -463,7 +464,8 @@ export function AdminDashboard({ onClose, onRefreshPublicProducts }: AdminDashbo
     failed_sellers: 0,
     total_orders: 0,
     total_revenue: 0,
-    estimated_profit: 0,
+    real_profit: 0,
+    profit_margin: 0,
     recent_sync_activity: []
   });
 
@@ -2105,14 +2107,14 @@ export function AdminDashboard({ onClose, onRefreshPublicProducts }: AdminDashbo
 
                 <div className="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] flex flex-col gap-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[var(--text-muted)] truncate">Estimasi Keuntungan</span>
+                    <span className="text-xs font-semibold text-[var(--text-muted)] truncate">Keuntungan Bersih</span>
                     <span className="w-8 h-8 rounded-xl bg-amber-500/15 flex items-center justify-center flex-shrink-0">
                       <TrendingUp className="w-4 h-4 text-[var(--warn)]" />
                     </span>
                   </div>
-                  <div className="text-2xl font-black text-[var(--success)] tabular-nums whitespace-nowrap leading-none">{formatPrice(kpis.estimated_profit)}</div>
+                  <div className="text-2xl font-black text-[var(--success)] tabular-nums whitespace-nowrap leading-none">{formatPrice(kpis.real_profit)}</div>
                   <div className="flex items-end justify-between gap-2 mt-auto">
-                    <span className="text-[11px] text-[var(--text-muted)] leading-tight">Margin ~28% (estimasi)</span>
+                    <span className="text-[11px] text-[var(--text-muted)] leading-tight">Margin ~{kpis.profit_margin}%</span>
                     <Sparkline data={ordersDaily.map(d => d.revenue)} color="#F59E0B" width={96} height={28} />
                   </div>
                 </div>
