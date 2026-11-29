@@ -2152,7 +2152,7 @@ export function AdminDashboard({ onClose, onRefreshPublicProducts }: AdminDashbo
                               return [value + ' unit · Rp' + rev.toLocaleString('id-ID'), name];
                             }}
                           />
-                          <Bar dataKey="qty" name="Terjual" fill="#2583F7" radius={[0, 6, 6, 0]} maxBarSize={28} />
+                          <Bar dataKey="qty" name="Terjual" fill="#10B981" radius={[0, 6, 6, 0]} maxBarSize={28} />
                         </BarChart>
                       </ResponsiveContainer>
                     </div>
