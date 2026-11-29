@@ -2147,8 +2147,8 @@ export function AdminDashboard({ onClose, onRefreshPublicProducts }: AdminDashbo
                           <Tooltip
                             contentStyle={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 12, fontSize: 12, color: 'var(--text)' }}
                             labelStyle={{ color: 'var(--text)', fontWeight: 700 }}
-                            formatter={(value, name, _item, _index, payload) => {
-                              const rev = Number((payload as { revenue?: number } | undefined)?.revenue || 0);
+                            formatter={(value, name, item) => {
+                              const rev = Number((item as { payload?: { revenue?: number } } | undefined)?.payload?.revenue || 0);
                               return [value + ' unit · Rp' + rev.toLocaleString('id-ID'), name];
                             }}
                           />
