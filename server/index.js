@@ -139,9 +139,9 @@ app.put('/api/admin/profile/password', async (req, res) => {
 // ==========================================
 // DASHBOARD & SETTINGS
 // ==========================================
-app.get('/api/admin/dashboard', async (_req, res) => {
+app.get('/api/admin/dashboard', async (req, res) => {
   try {
-    const kpis = await getDashboardKPIs();
+    const kpis = await getDashboardKPIs(req.query.month);
     res.json({ success: true, data: kpis });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

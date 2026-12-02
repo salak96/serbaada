@@ -1138,7 +1138,7 @@ export async function changeAdminPassword(currentPassword, newPassword) {
 // ==========================================
 // DASHBOARD KPIS CALCULATION
 // ==========================================
-export async function getDashboardKPIs() {
+export async function getDashboardKPIs(month) {
   const store = loadLocalStore();
   const totalMaster = store.master_products.length;
   const activeMaster = store.master_products.filter(p => p.is_active).length;
@@ -1149,8 +1149,21 @@ export async function getDashboardKPIs() {
   const connectedSellers = store.sellers.filter(s => s.last_status === 'connected').length;
   const failedSellers = store.sellers.filter(s => s.last_status === 'error').length;
 
-  const totalOrders = store.orders.length;
-  const paidOrders = store.orders.filter(o => o.payment_status === 'paid' || o.order_status === 'delivered');
+  // Laporan per bulan (WIB): default bulan berjalan. created_at disimpan UTC,
+  // jadi geser +7 jam dulu sebelum ambil YYYY-MM.
+  const nowWib = new Date(Date.now() + 7 * 3600 * 1000);
+  const reportMonth = typeof month === 'string' && /^\d{4}-\d{2}$/.test(month)
+    ? month
+    : nowWib.toISOString().slice(0, 7);
+  const inReportMonth = (o) => {
+    if (!o.created_at) return false;
+    const wib = new Date(new Date(o.created_at).getTime() + 7 * 3600 * 1000);
+    return wib.toISOString().slice(0, 7) === reportMonth;
+  };
+
+  const monthOrders = store.orders.filter(inReportMonth);
+  const totalOrders = monthOrders.length;
+  const paidOrders = monthOrders.filter(o => o.payment_status === 'paid' || o.order_status === 'delivered');
   const totalRevenue = paidOrders.reduce((sum, o) => sum + Number(o.total_amount || 0), 0);
   const realProfit = paidOrders.reduce((sum, o) => sum + Number(o.net_profit ?? ((o.total_amount || 0) - (o.total_cost ?? 0) - (o.gateway_fee || 0) - (o.additional_fee || 0))), 0);
   const profitMargin = totalRevenue > 0 ? Math.round((realProfit / totalRevenue) * 100) : 0;
@@ -1158,6 +1171,7 @@ export async function getDashboardKPIs() {
   const recentLogs = store.api_logs.slice(0, 5);
 
   return {
+    month: reportMonth,
     total_products: totalMaster,
     active_products: activeMaster,
     out_of_stock_products: outOfStockMaster,

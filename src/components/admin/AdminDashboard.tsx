@@ -433,6 +433,7 @@ interface DashboardKPIs {
   total_revenue: number;
   real_profit: number;
   profit_margin: number;
+  month: string;
   recent_sync_activity: ApiLogItem[];
   is_using_fallback?: boolean;
 }
@@ -466,7 +467,14 @@ export function AdminDashboard({ onClose, onRefreshPublicProducts }: AdminDashbo
     total_revenue: 0,
     real_profit: 0,
     profit_margin: 0,
+    month: '',
     recent_sync_activity: []
+  });
+
+  // Periode laporan per bulan (WIB), default bulan berjalan
+  const [reportMonth, setReportMonth] = useState(() => {
+    const nowWib = new Date(Date.now() + 7 * 3600 * 1000);
+    return nowWib.toISOString().slice(0, 7);
   });
 
   const [sellers, setSellers] = useState<SellerItem[]>([]);
@@ -1269,11 +1277,11 @@ export function AdminDashboard({ onClose, onRefreshPublicProducts }: AdminDashbo
     setTimeout(() => setStatusMessage(null), 4000);
   };
 
-  const loadAllData = async () => {
+  const loadAllData = async (month = reportMonth) => {
     setIsLoading(true);
     try {
       const [kpiRes, sellersRes, suppRes, masterRes, ordersRes, logsRes, settRes] = await Promise.allSettled([
-        fetch('/api/admin/dashboard').then(r => r.json()),
+        fetch(`/api/admin/dashboard?month=${month}`).then(r => r.json()),
         fetch('/api/admin/sellers').then(r => r.json()),
         fetch('/api/admin/supplier-products').then(r => r.json()),
         fetch('/api/admin/products').then(r => r.json()),
@@ -1297,8 +1305,8 @@ export function AdminDashboard({ onClose, onRefreshPublicProducts }: AdminDashbo
   };
 
   useEffect(() => {
-    loadAllData();
-  }, []);
+    loadAllData(reportMonth);
+  }, [reportMonth]);
 
   const formatPrice = (p: number) => {
     return 'Rp ' + Number(p || 0).toLocaleString('id-ID');
@@ -2061,6 +2069,22 @@ export function AdminDashboard({ onClose, onRefreshPublicProducts }: AdminDashbo
                     </div>
                   </div>
                 </div>
+              </div>
+
+              {/* ===== Periode Laporan (per bulan) ===== */}
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div className="text-xs font-semibold text-[var(--text-muted)]">
+                  Laporan bulan <span className="text-[var(--text)] font-bold capitalize">{new Date(reportMonth + '-01T00:00:00').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}</span>
+                </div>
+                <label className="flex items-center gap-2 text-xs font-semibold text-[var(--text-muted)]">
+                  Periode
+                  <input
+                    type="month"
+                    value={reportMonth}
+                    onChange={(e) => { if (e.target.value) setReportMonth(e.target.value); }}
+                    className="px-2 py-1.5 rounded-lg bg-[var(--bg-nested)] border border-[var(--border)] text-[var(--text)] text-xs font-bold"
+                  />
+                </label>
               </div>
 
               {/* ===== KPI Cards ===== */}
