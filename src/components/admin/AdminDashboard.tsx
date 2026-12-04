@@ -5116,7 +5116,7 @@ export function AdminDashboard({ onClose, onRefreshPublicProducts }: AdminDashbo
       {/* Modal Detail Pesanan & Audit Keuangan */}
       {selectedOrderDetail && (
         <div className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn">
-          <div className="w-full max-w-2xl bg-[var(--bg-panel)] border border-[var(--border)] rounded-2xl shadow-modal overflow-hidden text-xs text-[var(--text)] max-h-[90vh] flex flex-col">
+          <div className="w-full min-w-0 max-w-2xl bg-[var(--bg-panel)] border border-[var(--border)] rounded-2xl shadow-modal overflow-hidden text-xs text-[var(--text)] max-h-[90vh] flex flex-col">
             <div className="px-5 py-4 bg-[var(--bg-nested)] border-b border-[var(--border)] flex items-center justify-between flex-shrink-0">
               <div>
                 <h3 className="font-bold text-sm text-[var(--accent-soft)]">Detail Transaksi &amp; Audit Keuntungan</h3>
@@ -5127,10 +5127,10 @@ export function AdminDashboard({ onClose, onRefreshPublicProducts }: AdminDashbo
               </button>
             </div>
 
-            <div className="p-5 space-y-4 overflow-y-auto flex-1">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-3.5 bg-[var(--bg-nested)] border border-[var(--border)] rounded-xl">
-                <div><span className="text-[var(--text-muted)] block text-[10px]">Pelanggan</span><strong className="text-sm">{selectedOrderDetail.customer_name}</strong></div>
-                <div><span className="text-[var(--text-muted)] block text-[10px]">Kontak</span><strong className="text-[var(--accent-soft)]">{selectedOrderDetail.customer_phone}</strong></div>
+            <div className="p-5 space-y-4 overflow-y-auto flex-1 min-w-0">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-3.5 bg-[var(--bg-nested)] border border-[var(--border)] rounded-xl min-w-0">
+                <div className="min-w-0"><span className="text-[var(--text-muted)] block text-[10px]">Pelanggan</span><strong className="text-sm break-words">{selectedOrderDetail.customer_name}</strong></div>
+                <div className="min-w-0"><span className="text-[var(--text-muted)] block text-[10px]">Kontak</span><strong className="text-[var(--accent-soft)] break-words">{selectedOrderDetail.customer_phone}</strong></div>
                 <div><span className="text-[var(--text-muted)] block text-[10px]">Metode</span><strong>{selectedOrderDetail.payment_method || 'QRIS Instant'}</strong></div>
                 <div><span className="text-[var(--text-muted)] block text-[10px]">Total Pembayaran</span><strong className="text-[var(--success)] text-sm">{formatPrice(selectedOrderDetail.total_amount)}</strong></div>
                 <div><span className="text-[var(--text-muted)] block text-[10px]">Status Pembayaran</span><span className="px-2 py-0.5 rounded bg-[var(--info-bg)] text-[var(--accent-soft)] font-bold">{selectedOrderDetail.payment_status}</span></div>
@@ -5211,23 +5211,23 @@ export function AdminDashboard({ onClose, onRefreshPublicProducts }: AdminDashbo
               </div>
 
               {(selectedOrderDetail.delivery_email || selectedOrderDetail.delivery_password || selectedOrderDetail.delivered_credentials) && (
-                <div className="p-3.5 bg-[var(--bg-nested)] border border-[var(--border)] rounded-xl space-y-2">
+                <div className="p-3.5 bg-[var(--bg-nested)] border border-[var(--border)] rounded-xl space-y-2 min-w-0">
                   <h4 className="font-bold text-[var(--text)]">🔐 Data Akun Terkirim <span className="text-[10px] font-semibold text-[var(--success)]">(tersimpan — tidak bisa diubah/dihapus)</span></h4>
                   {selectedOrderDetail.delivery_email && (
-                    <div className="flex justify-between gap-2 text-xs">
-                      <span className="text-[var(--text-muted)]">Email Akun:</span>
-                      <code className="font-mono text-[var(--text)] break-all text-right">{selectedOrderDetail.delivery_email}</code>
+                    <div className="flex justify-between gap-2 text-xs min-w-0">
+                      <span className="text-[var(--text-muted)] flex-shrink-0">Email Akun:</span>
+                      <code className="font-mono text-[var(--text)] break-all text-right min-w-0">{selectedOrderDetail.delivery_email}</code>
                     </div>
                   )}
                   {selectedOrderDetail.delivery_password && (
-                    <div className="flex justify-between gap-2 text-xs items-center">
-                      <span className="text-[var(--text-muted)]">Password Akun:</span>
-                      <span className="flex items-center gap-2">
-                        <code className="font-mono text-[var(--text)]">{revealedFormatIndices[`delivery-pw-${selectedOrderDetail.id}`] ? selectedOrderDetail.delivery_password : '••••••••'}</code>
+                    <div className="flex justify-between gap-2 text-xs items-start min-w-0">
+                      <span className="text-[var(--text-muted)] flex-shrink-0">Password Akun:</span>
+                      <span className="flex items-start gap-2 min-w-0">
+                        <code className="font-mono text-[var(--text)] break-all min-w-0">{revealedFormatIndices[`delivery-pw-${selectedOrderDetail.id}`] ? selectedOrderDetail.delivery_password : '••••••••'}</code>
                         <button
                           type="button"
                           onClick={() => toggleRevealFormat(`delivery-pw-${selectedOrderDetail.id}`)}
-                          className="p-1 rounded-lg bg-[var(--bg-card)] text-[var(--accent-soft)] hover:text-white hover:bg-[#2583F7] transition-colors"
+                          className="p-1 rounded-lg bg-[var(--bg-card)] text-[var(--accent-soft)] hover:text-white hover:bg-[#2583F7] transition-colors flex-shrink-0"
                           title="Tampilkan/sembunyikan password"
                         >
                           {revealedFormatIndices[`delivery-pw-${selectedOrderDetail.id}`] ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
